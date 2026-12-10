@@ -10,6 +10,8 @@ export class MailService {
   constructor(private configService: ConfigService) {}
 
   async sendOtpEmail(email: string, otp: string, fullName: string): Promise<boolean> {
+    const mailWebhookUrl = this.configService.get<string>('MAIL_WEBHOOK_URL')?.trim();
+    const mailWebhookSecret = this.configService.get<string>('MAIL_WEBHOOK_SECRET')?.trim() || '';
     const smtpHost = this.configService.get<string>('SMTP_HOST');
     const smtpPort = parseInt(this.configService.get<string>('SMTP_PORT') || '587', 10);
     const smtpUser = this.configService.get<string>('SMTP_USER');
@@ -22,6 +24,27 @@ export class MailService {
     this.logger.log(`🔑 MÃ XÁC THỰC OTP: [ ${otp} ]`);
     this.logger.log(`⏰ Thời hạn hiệu lực: 5 phút`);
     this.logger.log(`===============================================================\n`);
+
+    const subject = `[LogiSim Arena] Mã xác thực đăng ký tài khoản: ${otp}`;
+    const html = this.buildEmailHtml(fullName, otp);
+
+    if (mailWebhookUrl) {
+      try {
+        await this.sendViaWebhook({
+          url: mailWebhookUrl,
+          secret: mailWebhookSecret,
+          to: email,
+          subject,
+          html,
+          senderName: 'LogiSim Arena',
+        });
+        this.logger.log(`✅ Đã gửi email OTP qua HTTPS Webhook tới: ${email}`);
+        return true;
+      } catch (err: any) {
+        this.logger.warn(`⚠️ Gửi email qua HTTPS Webhook thất bại (${err.message}).`);
+        return false;
+      }
+    }
 
     const cleanUser = smtpUser?.trim();
     const cleanPass = smtpPass?.replace(/\s+/g, '');
@@ -37,8 +60,8 @@ export class MailService {
           pass: cleanPass,
           from: smtpFrom.includes('dien_email') ? `LogiSim Arena <${cleanUser}>` : smtpFrom,
           to: email,
-          subject: `[LogiSim Arena] Mã xác thực đăng ký tài khoản: ${otp}`,
-          html: this.buildEmailHtml(fullName, otp),
+          subject,
+          html,
         });
         this.logger.log(`✅ Đã gửi email OTP thực tế tới: ${email}`);
         return true;
@@ -49,6 +72,50 @@ export class MailService {
     }
 
     return true;
+  }
+
+  private async sendViaWebhook(options: {
+    url: string;
+    secret: string;
+    to: string;
+    subject: string;
+    html: string;
+    senderName: string;
+  }): Promise<void> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(options.url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          secret: options.secret,
+          to: options.to,
+          subject: options.subject,
+          html: options.html,
+          senderName: options.senderName,
+        }),
+        signal: controller.signal,
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
+      }
+      let parsed: any = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = null;
+      }
+      if (parsed && parsed.ok === false) {
+        throw new Error(parsed.error || 'Webhook returned ok=false');
+      }
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   private buildEmailHtml(fullName: string, otp: string): string {
