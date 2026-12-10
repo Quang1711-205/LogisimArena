@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: logisim-arena-backend
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: logisim_arena
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SYNC
+        value: "true"
+      - key: DB_POOL_LIMIT
+        value: "10"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: 24h
+      - key: SIMULATION_TIME_RATIO
+        value: "10"
+

@@ -1,0 +1,96 @@
+:root {
+  --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --text-page-title: 1.25rem;
+  --leading-page-title: 1.75rem;
+  --text-section-title: 1rem;
+  --leading-section-title: 1.5rem;
+  --text-card-title: 0.875rem;
+  --leading-card-title: 1.25rem;
+  --text-body: 0.875rem;
+  --leading-body: 1.25rem;
+  --text-label: 0.8125rem;
+  --leading-label: 1.125rem;
+  --text-caption: 0.75rem;
+  --leading-caption: 1rem;
+}
+
+html {
+  font-size: 16px;
+  font-family: var(--font-inter);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-inter);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 400;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+*,
+*::before,
+*::after,
+input,
+select,
+textarea,
+button,
+code,
+pre,
+svg,
+text,
+.font-sans,
+.font-mono,
+.font-serif {
+  font-family: var(--font-inter) !important;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+}
+
+.ui-page-title {
+  font-size: var(--text-page-title);
+  line-height: var(--leading-page-title);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.ui-section-title {
+  font-size: var(--text-section-title);
+  line-height: var(--leading-section-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ui-card-title {
+  font-size: var(--text-card-title);
+  line-height: var(--leading-card-title);
+  font-weight: 600;
+}
+
+.ui-body {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 400;
+}
+
+.ui-label {
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 500;
+}
+
+.ui-caption {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 400;
+}
+
